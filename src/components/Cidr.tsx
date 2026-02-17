@@ -17,6 +17,14 @@ export default function Cidr({ embed = false }: CidrProps) {
     const cidrInputRef = useRef<HTMLInputElement | null>(null);
 
     const bits = ip.map(octet => Array.from({ length: 8 }, (_, i) => (octet >> (7 - i)) & 1));
+    const int32Decimal = (
+        ip[0] * 16777216 +
+        ip[1] * 65536 +
+        ip[2] * 256 +
+        ip[3]
+    ) >>> 0;
+    const hex32 = `0x${int32Decimal.toString(16).toUpperCase().padStart(8, '0')}`;
+    const hexOctets = ip.map((octet) => octet.toString(16).toUpperCase().padStart(2, '0'));
 
     const parseOctet = (val: string, max: number) => {
         const num = Number(val);
@@ -278,6 +286,28 @@ export default function Cidr({ embed = false }: CidrProps) {
                         aria-label={`Bit ${i * 8 + j + 1}, current value ${bit}, click to toggle`}
                     >{bit}</button>)}
                 </span>)}
+            </div>
+            <div className="mt-4">
+                <div className="flex flex-wrap justify-center gap-4">
+                    {hexOctets.map((octet, i) => (
+                        <span key={`hex-octet-${i}`} className="px-1">
+                            {octet.split('').map((digit, j) => (
+                                <span
+                                    key={`hex-octet-${i}-digit-${j}`}
+                                    className={`font-mono border-y ${j === 0 && "border-l"} border-r border-gray-700 px-3 py-1 ${cols[i]}`}
+                                >
+                                    {digit}
+                                </span>
+                            ))}
+                        </span>
+                    ))}
+                </div>
+                <div className="text-center mt-2 font-mono text-sm text-slate-600">{hex32}</div>
+                <div className="text-center font-bold tracking-tight text-slate-500 text-xl">Hex Output</div>
+            </div>
+            <div className="text-center mt-4">
+                <div className="font-mono text-lg">{int32Decimal.toLocaleString()}</div>
+                <div className="font-bold tracking-tight text-slate-500 text-xl">32-bit Integer (Decimal)</div>
             </div>
 
             <div className="text-center text-xl mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
